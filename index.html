@@ -53,8 +53,8 @@
 </head>
 <body class="light-theme">
 
-<!-- 🔒 SECTION: SECURITY PIN GATE -->
-<div id="pinGate">
+<!-- 🔒 SECTION: SECURITY PIN GATE (Disabled in Demo Mode) -->
+<div id="pinGate" class="hidden" aria-hidden="true">
   <!-- Theme Toggle on Pin Screen -->
   <div class="pin-header-actions">
     <button id="pinThemeToggle" class="theme-switch-sm">
@@ -125,7 +125,7 @@
 </div>
 
 <!-- 📱 SECTION: MAIN APPLICATION -->
-<div id="app" class="hidden">
+<div id="app">
 
   <!-- 🧊 SIDEBAR NAVIGATION (Desktop) -->
   <aside id="sidebar" class="sidebar collapsed">
@@ -154,8 +154,13 @@
           <img src="./images/UFMT-narrow.jpg" class="logo-icon" alt="Logo">
           <div class="page-info">
             <!-- Mode Badge added here -->
-            <div class="mode-badge" id="headerModeBadge">
-              <span id="headerModeText">কোর্স মেরিট</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="mode-badge" id="headerModeBadge">
+                <span id="headerModeText">কোর্স মেরিট</span>
+              </div>
+              <button type="button" id="demoModeBadge" class="demo-mode-pill" title="ডেমো তথ্য দেখুন">
+                <i class="fas fa-flask"></i><span>ডেমো মোড</span>
+              </button>
             </div>
             <h2 id="viewTitle">ড্যাশবোর্ড</h2>
             <p id="dateSub"></p>
@@ -793,13 +798,13 @@
             <label class="toggle-switch"><input type="checkbox" id="darkToggleSet"><span class="toggle-slider"></span></label>
           </div>
 
-          <!-- PIN Settings -->
-          <div class="glass-card config-row-item">
+          <!-- PIN Settings (Disabled) -->
+          <div id="pinAutoSettingCard" class="glass-card config-row-item hidden" aria-hidden="true">
             <div class="set-info">
               <h3><i class="fas fa-shield-halved"></i> অটো পিন ভেরিফাই</h3>
               <p>৬ ডিজিট হলেই অটো চেক হবে</p>
             </div>
-            <label class="toggle-switch"><input type="checkbox" id="pinAutoToggleSet"><span class="toggle-slider"></span></label>
+            <label class="toggle-switch"><input type="checkbox" id="pinAutoToggleSet" disabled><span class="toggle-slider"></span></label>
           </div>
 
           <!-- Notification Settings -->
@@ -858,7 +863,7 @@
               </button>
             </div>
 
-            <button id="openSheetBtn" class="btn open-sheet-btn" style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: all 0.2s ease;">
+            <button id="openSheetBtn" class="btn open-sheet-btn hidden" aria-hidden="true" style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: all 0.2s ease;">
               <i class="fas fa-external-link-alt"></i> গুগল শীট খুলুন
             </button>
           </div>
@@ -875,22 +880,31 @@
             </div>
           </div>
 
-          <!-- PIN Change -->
-          <div class="glass-card">
+          <!-- PIN Change (Disabled) -->
+          <div id="pinChangeSettingCard" class="glass-card hidden" aria-hidden="true">
             <h3><i class="fas fa-lock"></i> পিন পরিবর্তন</h3>
             <div class="pin-change-form">
               <div class="input-with-icon">
-                <input type="password" id="oldPinSet" placeholder="বর্তমান পিন" maxlength="6" inputmode="numeric">
+                <input type="password" id="oldPinSet" placeholder="বর্তমান পিন" maxlength="6" inputmode="numeric" disabled>
                 <button class="pass-toggle" onclick="togglePass('oldPinSet')"><i class="fas fa-eye"></i></button>
               </div>
               <div class="input-with-icon">
-                <input type="password" id="newPinSet" placeholder="নতুন পিন (সংখ্যা)" maxlength="6" inputmode="numeric">
+                <input type="password" id="newPinSet" placeholder="নতুন পিন (সংখ্যা)" maxlength="6" inputmode="numeric" disabled>
               </div>
               <div class="input-with-icon">
-                <input type="password" id="confirmPinSet" placeholder="নিশ্চিত করুন" maxlength="6" inputmode="numeric">
+                <input type="password" id="confirmPinSet" placeholder="নিশ্চিত করুন" maxlength="6" inputmode="numeric" disabled>
               </div>
-              <button id="changePinBtn" class="btn primary-btn">আপডেট</button>
+              <button id="changePinBtn" class="btn primary-btn" disabled>আপডেট</button>
             </div>
+          </div>
+
+          <!-- Demo Data Reset -->
+          <div class="glass-card config-row-item">
+            <div class="set-info">
+              <h3><i class="fas fa-rotate-left"></i> ডামি ডাটা রিসেট</h3>
+              <p>প্রি-লোডেড নমুনা ডাটা আবার ডিফল্ট অবস্থায় ফিরিয়ে আনুন</p>
+            </div>
+            <button id="resetDemoDataBtn" class="btn secondary-btn">রিসেট</button>
           </div>
 
           <!-- Web Info -->
@@ -903,7 +917,7 @@
               </div>
               <div class="info-item">
                 <span class="info-label">ওয়েব এ্যাপ ভার্সন:</span>
-                <span class="info-value">V19.3</span>
+                <span class="info-value">V20.0 (Demo Mode)</span>
               </div>
               <div class="info-item">
                 <span class="info-label">ডেভেলপার:</span>
@@ -985,6 +999,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/5.0.2/marked.min.js"></script>
 <script src="app.js"></script>
-<script src="sw.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FMT TRACKER PRO - ULTIMATE VERSION (V19.3)
+   FMT TRACKER PRO - DEMO VERSION (V20.0)
    ========================================================================== */
 
 /* ==========================
@@ -7,6 +7,8 @@
 ========================== */
 
 // ---- ( Configuration ) ----
+const PIN_GATE_ENABLED = false; // Disabled for public preview; PIN gate code kept intact
+const DEMO_MODE = true;
 const RAW_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
 
 // ---- ( DOM Helpers ) ----
@@ -65,6 +67,7 @@ let refreshInterval;
 let inactivityTimer;
 
 function resetInactivityTimer() {
+    if (!PIN_GATE_ENABLED) return;
     lastActivity = Date.now();
     if (inactivityTimer) clearTimeout(inactivityTimer);
     inactivityTimer = setTimeout(() => {
@@ -81,14 +84,16 @@ function resetInactivityTimer() {
 }
 
 function setupAutoRefresh() {
-    // 10 মিনিট পর পর ডাটা রিফ্রেশ
     if (refreshInterval) clearInterval(refreshInterval);
-    refreshInterval = setInterval(async () => {
-        if (!$('#pinGate').classList.contains('hidden')) return;
-        await fetchAllData();
-        updateDateDisplay();
-        showToast("ডাটা স্বয়ংক্রিয়ভাবে আপডেট হয়েছে", "success");
-    }, 600000); // 10 minutes
+    if (!DEMO_MODE) {
+        // 10 মিনিট পর পর ডাটা রিফ্রেশ
+        refreshInterval = setInterval(async () => {
+            if (PIN_GATE_ENABLED && !$('#pinGate').classList.contains('hidden')) return;
+            await fetchAllData();
+            updateDateDisplay();
+            showToast("ডাটা স্বয়ংক্রিয়ভাবে আপডেট হয়েছে", "success");
+        }, 600000); // 10 minutes
+    }
 
     // প্রতিদিন 12:00 AM এ ডেট আপডেট
     const now = new Date();
@@ -142,6 +147,52 @@ const LS_SHOW_ONLY_MARKS = 'showOnlyWithMarks';
 const LS_INCLUDE_FOURTH = 'includeFourthSubject';
 const LS_FOURTH_SUBJECT = 'fourthSubject';
 const LS_LAST_REFRESH = 'last_data_refresh';
+const LS_DEMO_SEEDED = 'fmt_demo_seeded_v20';
+const LS_HIDE_DEMO_NOTICE = 'fmt_hide_demo_notice';
+
+// ---- ( Pre-loaded Dummy Data for Public Preview ) ----
+const DEFAULT_DUMMY_COURSE = [
+    { serial: 1, date: "2025-12-08", time: "10:15", branch: 48, central: 1320 },
+    { serial: 2, date: "2025-12-14", time: "11:30", branch: 44, central: 1185 },
+    { serial: 3, date: "2025-12-21", time: "16:40", branch: 39, central: 1040 },
+    { serial: 4, date: "2025-12-28", time: "14:20", branch: 36, central: 950 },
+    { serial: 5, date: "2026-01-04", time: "10:05", branch: 31, central: 820 },
+    { serial: 6, date: "2026-01-11", time: "15:10", branch: 28, central: 745 },
+    { serial: 7, date: "2026-01-18", time: "17:25", branch: 32, central: 810 },
+    { serial: 8, date: "2026-01-25", time: "09:45", branch: 24, central: 640 },
+    { serial: 9, date: "2026-02-01", time: "13:15", branch: 21, central: 575 },
+    { serial: 10, date: "2026-02-08", time: "16:00", branch: 19, central: 495 },
+    { serial: 11, date: "2026-02-15", time: "11:20", branch: 16, central: 410 },
+    { serial: 12, date: "2026-02-22", time: "18:05", branch: 18, central: 445 },
+    { serial: 13, date: "2026-03-01", time: "10:30", branch: 14, central: 340 },
+    { serial: 14, date: "2026-03-08", time: "14:50", branch: 12, central: 295 },
+    { serial: 15, date: "2026-03-15", time: "15:35", branch: 11, central: 260 }
+];
+
+const DEFAULT_DUMMY_SUBJECTS = [
+    { serial: 1, date: "2026-01-15", subject: "বাংলা ১ম পত্র", syllabus: "গদ্য ও পদ্য (অধ্যায় ১-৪)", total_marks: 100, obtained_marks: 84, branch_merit: 18, central_merit: 420 },
+    { serial: 2, date: "2026-01-18", subject: "বাংলা ২য় পত্র", syllabus: "ব্যাকরণ ও নির্মিতি", total_marks: 100, obtained_marks: 79, branch_merit: 24, central_merit: 560 },
+    { serial: 3, date: "2026-01-22", subject: "ইংরেজি ১ম পত্র", syllabus: "Reading & Writing Part", total_marks: 100, obtained_marks: 86, branch_merit: 15, central_merit: 350 },
+    { serial: 4, date: "2026-01-25", subject: "ইংরেজি ২য় পত্র", syllabus: "Grammar & Composition", total_marks: 100, obtained_marks: 82, branch_merit: 19, central_merit: 440 },
+    { serial: 5, date: "2026-02-01", subject: "সাধারণ গণিত", syllabus: "বীজগণিত, জ্যামিতি ও ত্রিকোণমিতি", total_marks: 100, obtained_marks: 94, branch_merit: 9, central_merit: 210 },
+    { serial: 6, date: "2026-02-05", subject: "পদার্থবিজ্ঞান", syllabus: "গতি, বল, কাজ, ক্ষমতা ও শক্তি", total_marks: 75, obtained_marks: 66, branch_merit: 11, central_merit: 265 },
+    { serial: 7, date: "2026-02-10", subject: "রসায়ন", syllabus: "পদার্থের গঠন, পর্যায় সারণি ও রাসায়নিক বন্ধন", total_marks: 75, obtained_marks: 63, branch_merit: 14, central_merit: 320 },
+    { serial: 8, date: "2026-02-14", subject: "জীববিজ্ঞান", syllabus: "কোষ বিভাজন ও জীবনীশক্তি", total_marks: 75, obtained_marks: 61, branch_merit: 17, central_merit: 390 },
+    { serial: 9, date: "2026-02-19", subject: "উচ্চতর গণিত", syllabus: "ফাংশন, অসীম ধারা ও স্থানাঙ্ক জ্যামিতি", total_marks: 75, obtained_marks: 69, branch_merit: 8, central_merit: 185 },
+    { serial: 10, date: "2026-02-24", subject: "তথ্য ও যোগাযোগ প্রযুক্তি", syllabus: "অধ্যায় ১-৩ (নৈর্ব্যক্তিক)", total_marks: 25, obtained_marks: 23, branch_merit: 10, central_merit: 240 },
+    { serial: 11, date: "2026-03-04", subject: "বাংলাদেশ ও বিশ্বপরিচয়", syllabus: "স্বাধীনতা ও অর্থনীতি", total_marks: 100, obtained_marks: null, branch_merit: null, central_merit: null },
+    { serial: 12, date: "2026-03-10", subject: "ইসলাম ও নৈতিক শিক্ষা", syllabus: "অধ্যায় ১-৪", total_marks: 100, obtained_marks: null, branch_merit: null, central_merit: null }
+];
+
+function ensureDemoDataSeeded(forceReset = false) {
+    if (forceReset || !localStorage.getItem(LS_DEMO_SEEDED) || localStorage.getItem(LS_DATA_CACHE) === null || localStorage.getItem(LS_SUBJECT_CACHE) === null) {
+        const seededCourse = [...DEFAULT_DUMMY_COURSE].sort((a, b) => b.serial - a.serial);
+        const seededSubjects = DEFAULT_DUMMY_SUBJECTS.map(item => ({ ...item }));
+        localStorage.setItem(LS_DATA_CACHE, JSON.stringify(seededCourse));
+        localStorage.setItem(LS_SUBJECT_CACHE, JSON.stringify(seededSubjects));
+        localStorage.setItem(LS_DEMO_SEEDED, '1');
+    }
+}
 
 // ---- ( User Preferences ) ----
 let notifTimes = JSON.parse(localStorage.getItem(LS_NOTIFS)) || [];
@@ -246,6 +297,7 @@ function handleKeyPress(key) {
 
 // ---- ( Verification Logic ) ----
 function processPin(val) {
+    if (!PIN_GATE_ENABLED) return;
     const lockBtn = document.querySelector('.btn-lock');
     if (val.length < 6) {
         showToast("দয়া করে ৬ ডিজিট পূর্ণ করুন", "error");
@@ -278,6 +330,10 @@ function processPin(val) {
 }
 
 function changePin() {
+    if (!PIN_GATE_ENABLED) {
+        showToast("ডেমো মোডে পিন পরিবর্তন নিষ্ক্রিয় আছে", "default");
+        return;
+    }
     const oldPin = $('#oldPinSet').value;
     const newPin = $('#newPinSet').value;
     const confirmPin = $('#confirmPinSet').value;
@@ -297,82 +353,64 @@ window.toggleLockPinView = () => renderPinDots($('#pinInput').value);
 📡 Section: 04 Data Handling
 ========================== */
 
-// ---- ( Smart Data Fetching ) ----
+// ---- ( Smart Local & Demo Data Loader ) ----
 async function fetchAllData() {
     const offlineAlert = $("#offlineAlert");
     const refreshIcon = $('#refreshDataBtn i');
-    
-    if(refreshIcon) refreshIcon.classList.add('spinning'); 
 
-    // Step 1: Load from Cache Immediately
-    const cachedCourse = localStorage.getItem(LS_DATA_CACHE);
-    const cachedSubject = localStorage.getItem(LS_SUBJECT_CACHE);
-
-    if (cachedCourse) {
-        allEntries = JSON.parse(cachedCourse);
-        if (appMode === 'course') renderDashboard();
-    }
-    if (cachedSubject) {
-        subjectData = JSON.parse(cachedSubject);
-        processSubjectData();
-    }
+    if (refreshIcon) refreshIcon.classList.add('spinning');
 
     try {
-        // Step 2: Try Network Request
-        const res = await fetch(getApiUrl());
-        if (!res.ok) throw new Error("Network response was not ok");
-        
-        const rawData = await res.json();
-        
-        // Step 3: Process Course Data
-        if (rawData.results || Array.isArray(rawData)) {
-             const cData = Array.isArray(rawData) ? rawData : (rawData.results || []);
-             allEntries = cData
-                .filter(d => d.date)
-                .map((entry, index) => ({
-                    ...entry,
-                    serial: Number(entry.serial) || (index + 1), 
-                    branch: Number(entry.branch),
-                    central: Number(entry.central)
-                }))
-                .sort((a, b) => b.serial - a.serial); // Reverse order for course table
-             localStorage.setItem(LS_DATA_CACHE, JSON.stringify(allEntries));
-        }
+        ensureDemoDataSeeded(false);
 
-        // Step 4: Process Subject Data
-        if (rawData.subjects) {
-            subjectData = rawData.subjects.map(subject => ({
-                serial: subject.serial,
-                date: subject.date,
-                subject: subject.subject,
-                syllabus: subject.syllabus,
-                total_marks: parseFloat(subject.total) || 0,
-                obtained_marks: subject.obtained ? parseFloat(subject.obtained) : null,
-                branch_merit: subject.branch ? parseInt(subject.branch) : null,
-                central_merit: subject.central ? parseInt(subject.central) : null
-            }));
-            localStorage.setItem(LS_SUBJECT_CACHE, JSON.stringify(subjectData));
-            processSubjectData();
-        }
-            
-        // Step 5: Update UI & Hide Banner
+        const cachedCourse = localStorage.getItem(LS_DATA_CACHE);
+        const cachedSubject = localStorage.getItem(LS_SUBJECT_CACHE);
+
+        allEntries = cachedCourse ? JSON.parse(cachedCourse) : [];
+        allEntries = allEntries
+            .filter(d => d && d.date)
+            .map((entry, index) => ({
+                ...entry,
+                serial: Number(entry.serial) || (index + 1),
+                branch: Number(entry.branch),
+                central: Number(entry.central)
+            }))
+            .sort((a, b) => b.serial - a.serial);
+
+        subjectData = cachedSubject ? JSON.parse(cachedSubject) : [];
+        subjectData = subjectData.map((subject, idx) => ({
+            serial: Number(subject.serial) || (idx + 1),
+            date: subject.date,
+            subject: subject.subject,
+            syllabus: subject.syllabus || "",
+            total_marks: parseFloat(subject.total_marks ?? subject.total) || 0,
+            obtained_marks: subject.obtained_marks !== null && subject.obtained_marks !== undefined && subject.obtained_marks !== "" ? parseFloat(subject.obtained_marks) : null,
+            branch_merit: subject.branch_merit !== null && subject.branch_merit !== undefined && subject.branch_merit !== "" ? parseInt(subject.branch_merit, 10) : null,
+            central_merit: subject.central_merit !== null && subject.central_merit !== undefined && subject.central_merit !== "" ? parseInt(subject.central_merit, 10) : null
+        }));
+
+        processSubjectData();
+        updateYearDropdown();
+        updateSubjectYearDropdown();
+
         if (appMode === 'course') {
             renderDashboard();
-            updateYearDropdown();
         } else {
             renderSubjectDashboard();
-            updateSubjectYearDropdown();
         }
-        
-        if (offlineAlert) offlineAlert.classList.add("hidden");
 
-    } catch (e) {
-        console.log("Offline Mode Active:", e);
-        if (!isOfflineBannerDismissed) {
-            offlineAlert?.classList.remove("hidden");
+        if (offlineAlert) {
+            if (navigator.onLine === false && !isOfflineBannerDismissed) {
+                offlineAlert.classList.remove("hidden");
+            } else {
+                offlineAlert.classList.add("hidden");
+            }
         }
+    } catch (e) {
+        console.error("Local data load error:", e);
+        showToast("স্থানীয় ডাটা লোড করতে সমস্যা হয়েছে", "error");
     } finally {
-        if(refreshIcon) refreshIcon.classList.remove('spinning');
+        if (refreshIcon) refreshIcon.classList.remove('spinning');
         localStorage.setItem(LS_LAST_REFRESH, new Date().toISOString());
     }
 }
@@ -508,19 +546,15 @@ function calculateSubjectGPA(obtained, total) {
 }
 
 /* ==========================
-📝 Section: 05 Data Submission & Edit
+📝 Section: 05 Data Submission & Edit (Local Storage)
 ========================== */
 
 // ---- ( Course Entry ) ----
 async function submitEntry() {
-    if (!navigator.onLine) {
-        return showToast("ইন্টারনেট সংযোগ নেই! অফলাইনে এন্ট্রি দেওয়া যাবে না।", "error");
-    }
-
     const branch = $('#branchVal').value;
     const central = $('#centralVal').value;
     const useCurrent = $('#useCurrentTimeToggle').checked;
-    
+
     if (!branch || !central) return showToast("উভয় মেরিট ইনপুট দিন", "error");
 
     let datePayload, timePayload;
@@ -530,106 +564,91 @@ async function submitEntry() {
         datePayload = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         timePayload = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     } else {
-        datePayload = $('#manualDate').value; 
-        timePayload = $('#manualTime').value; 
+        datePayload = $('#manualDate').value;
+        timePayload = $('#manualTime').value;
         if (!datePayload || !timePayload) return showToast("তারিখ ও সময় নির্বাচন করুন", "error");
     }
 
-    const payload = {
-        type: 'entry',
-        branch: parseFloat(branch),
-        central: parseFloat(central),
-        date: datePayload,
-        time: timePayload
-    };
-
     const submitBtn = $('#saveEntry');
-    const refreshIcon = $('#refreshDataBtn i');
     const originalBtnText = submitBtn.textContent;
     const originalBtnHeight = submitBtn.offsetHeight;
-    
-    // বাটন উচ্চতা স্থির রাখা
+
     submitBtn.style.height = `${originalBtnHeight}px`;
     submitBtn.classList.add('btn-loading');
-    submitBtn.textContent = ""; 
-    refreshIcon.classList.add('spinning');
+    submitBtn.textContent = "";
 
     try {
-        await fetch(getApiUrl(), {
-            method: 'POST',
-            body: JSON.stringify(payload)
+        const nextSerial = allEntries.length ? Math.max(...allEntries.map(e => Number(e.serial) || 0)) + 1 : 1;
+        allEntries.unshift({
+            serial: nextSerial,
+            branch: parseFloat(branch),
+            central: parseFloat(central),
+            date: datePayload,
+            time: timePayload
         });
+        localStorage.setItem(LS_DATA_CACHE, JSON.stringify(allEntries));
 
         $('#branchVal').value = "";
         $('#centralVal').value = "";
-        if(!useCurrent) { 
-            $('#manualDate').value = ""; 
+        if (!useCurrent) {
+            $('#manualDate').value = "";
             $('#manualTime').value = "";
         }
-        
-        await fetchAllData();
-        showToast("তথ্য সফলভাবে জমা হয়েছে!", "success");
 
+        await fetchAllData();
+        showToast("ডেমো তথ্য লোকাল স্টোরেজে জমা হয়েছে!", "success");
     } catch (e) {
         console.error(e);
-        showToast("ডাটা পাঠাতে ব্যর্থ হয়েছে", "error");
+        showToast("তথ্য সংরক্ষণে সমস্যা হয়েছে", "error");
     } finally {
         submitBtn.classList.remove('btn-loading');
         submitBtn.textContent = originalBtnText;
         submitBtn.style.height = '';
-        refreshIcon.classList.remove('spinning');
     }
 }
 
 // ---- ( Subject Entry ) ----
 async function submitSubjectEntry() {
-    const serial = $('#subjectSelect').value;
+    const serial = parseInt($('#subjectSelect').value, 10);
     const marks = $('#inpSubObtained').value;
     const branch = $('#inpSubBranch').value;
     const central = $('#inpSubCentral').value;
-    
-    if (!serial || !marks) {
+
+    if (!serial || marks === "") {
         showToast("বিষয় ও নম্বর আবশ্যক", "error");
         return;
     }
-    
-    const payload = {
-        type: 'update_subject',
-        serial: serial,
-        my_marks: parseFloat(marks),
-        branch: branch || "",
-        central: central || ""
-    };
-    
+
     const submitBtn = $('#btnSaveSubject');
     const originalText = submitBtn.innerHTML;
     const originalBtnHeight = submitBtn.offsetHeight;
-    
+
     submitBtn.style.height = `${originalBtnHeight}px`;
     submitBtn.classList.add('btn-loading');
     submitBtn.innerHTML = '';
-    
+
     try {
-        const response = await fetch(getApiUrl(), {
-            method: 'POST',
-            body: JSON.stringify(payload)
-        });
-        
-        if (response.ok) {
-            $('#inpSubObtained').value = '';
-            $('#inpSubBranch').value = '';
-            $('#inpSubCentral').value = '';
-            $('#subjectSelect').value = '';
-            $('#subjectInfoCard').classList.add('hidden');
-            
-            await fetchAllData();
-            showToast("বিষয়ের তথ্য সফলভাবে আপডেট হয়েছে!", "success");
-        } else {
-            showToast("ডাটা পাঠাতে ব্যর্থ হয়েছে", "error");
+        const target = subjectData.find(item => Number(item.serial) === serial);
+        if (!target) {
+            showToast("বিষয়টি খুঁজে পাওয়া যায়নি", "error");
+            return;
         }
+        target.obtained_marks = parseFloat(marks);
+        target.branch_merit = branch !== "" ? parseInt(branch, 10) : null;
+        target.central_merit = central !== "" ? parseInt(central, 10) : null;
+        localStorage.setItem(LS_SUBJECT_CACHE, JSON.stringify(subjectData));
+
+        $('#inpSubObtained').value = '';
+        $('#inpSubBranch').value = '';
+        $('#inpSubCentral').value = '';
+        $('#subjectSelect').value = '';
+        $('#subjectInfoCard').classList.add('hidden');
+
+        await fetchAllData();
+        showToast("বিষয়ের তথ্য লোকাল স্টোরেজে আপডেট হয়েছে!", "success");
     } catch (error) {
         console.error('Error:', error);
-        showToast("নেটওয়ার্ক ত্রুটি", "error");
+        showToast("তথ্য আপডেট করতে সমস্যা হয়েছে", "error");
     } finally {
         submitBtn.classList.remove('btn-loading');
         submitBtn.innerHTML = originalText;
@@ -639,7 +658,7 @@ async function submitSubjectEntry() {
 
 // ---- ( Edit Course Entry ) ----
 async function editCourseEntry(serial) {
-    const entry = allEntries.find(e => e.serial === parseInt(serial));
+    const entry = allEntries.find(e => Number(e.serial) === parseInt(serial, 10));
     if (!entry) return;
     
     const html = `
@@ -684,37 +703,30 @@ async function saveCourseEdit(serial) {
     const central = $('#editCentral').value;
     const date = $('#editDate').value;
     const time = $('#editTime').value;
-    
+
     if (!branch || !central || !date || !time) {
         showToast("সকল তথ্য পূরণ করুন", "error");
         return;
     }
-    
-    const payload = {
-        type: 'edit_course',
-        serial: serial,
-        branch: parseFloat(branch),
-        central: parseFloat(central),
-        date: date,
-        time: time
-    };
-    
+
     try {
-        const response = await fetch(getApiUrl(), {
-            method: 'POST',
-            body: JSON.stringify(payload)
-        });
-        
-        if (response.ok) {
-            closeEditModal();
-            await fetchAllData();
-            showToast("এন্ট্রি সফলভাবে আপডেট হয়েছে!", "success");
-        } else {
-            showToast("আপডেট ব্যর্থ হয়েছে", "error");
+        const entry = allEntries.find(e => Number(e.serial) === parseInt(serial, 10));
+        if (!entry) {
+            showToast("এন্ট্রি খুঁজে পাওয়া যায়নি", "error");
+            return;
         }
+        entry.branch = parseFloat(branch);
+        entry.central = parseFloat(central);
+        entry.date = date;
+        entry.time = time;
+        localStorage.setItem(LS_DATA_CACHE, JSON.stringify(allEntries));
+
+        closeEditModal();
+        await fetchAllData();
+        showToast("এন্ট্রি লোকাল স্টোরেজে আপডেট হয়েছে!", "success");
     } catch (error) {
         console.error('Error:', error);
-        showToast("নেটওয়ার্ক ত্রুটি", "error");
+        showToast("আপডেট ব্যর্থ হয়েছে", "error");
     }
 }
 
@@ -730,7 +742,7 @@ async function deleteCourseEntry(serial) {
                 <p>• সিরিয়াল: ${toBanglaNumber(serial)} মুছে যাবে</p>
                 <p>• পরবর্তী সিরিয়ালগুলো পুনর্বিন্যাস করা হবে</p>
             </div>
-            <p style="font-size:11px; color:#9ca3af; margin-bottom:20px;">এই কাজটি পূর্বাবস্থায় ফিরিয়ে আনা যাবে না</p>
+            <p style="font-size:11px; color:#9ca3af; margin-bottom:20px;">এই কাজটি শুধু আপনার লোকাল ব্রাউজার ডাটা পরিবর্তন করবে</p>
             <div class="reset-footer"> 
                 <button class="btn-reset-cancel" onclick="closeModal()">না</button> 
                 <button class="btn-reset-confirm" style="background:#ef4444;" onclick="confirmDeleteCourse(${serial})">হ্যাঁ, মুছুন</button> 
@@ -740,24 +752,19 @@ async function deleteCourseEntry(serial) {
 
 async function confirmDeleteCourse(serial) {
     try {
-        const response = await fetch(getApiUrl(), {
-            method: 'POST',
-            body: JSON.stringify({
-                type: 'delete_course',
-                serial: serial
-            })
-        });
-        
-        if (response.ok) {
-            closeModal();
-            await fetchAllData();
-            showToast("এন্ট্রি সফলভাবে মুছে ফেলা হয়েছে", "success");
-        } else {
-            showToast("মুছে ফেলতে ব্যর্থ হয়েছে", "error");
-        }
+        const remainingAsc = allEntries
+            .filter(e => Number(e.serial) !== parseInt(serial, 10))
+            .sort((a, b) => Number(a.serial) - Number(b.serial))
+            .map((item, idx) => ({ ...item, serial: idx + 1 }));
+        allEntries = remainingAsc.sort((a, b) => b.serial - a.serial);
+        localStorage.setItem(LS_DATA_CACHE, JSON.stringify(allEntries));
+
+        closeModal();
+        await fetchAllData();
+        showToast("এন্ট্রি সফলভাবে মুছে ফেলা হয়েছে", "success");
     } catch (error) {
         console.error('Error:', error);
-        showToast("নেটওয়ার্ক ত্রুটি", "error");
+        showToast("মুছে ফেলতে ব্যর্থ হয়েছে", "error");
     }
 }
 
@@ -784,24 +791,20 @@ async function clearSubjectData(serial) {
 
 async function confirmClearSubject(serial) {
     try {
-        const response = await fetch(getApiUrl(), {
-            method: 'POST',
-            body: JSON.stringify({
-                type: 'clear_subject',
-                serial: serial
-            })
-        });
-        
-        if (response.ok) {
-            closeModal();
-            await fetchAllData();
-            showToast("বিষয়ের ডাটা পরিষ্কার করা হয়েছে", "success");
-        } else {
-            showToast("পরিষ্কার করতে ব্যর্থ হয়েছে", "error");
+        const target = subjectData.find(s => Number(s.serial) === parseInt(serial, 10));
+        if (target) {
+            target.obtained_marks = null;
+            target.branch_merit = null;
+            target.central_merit = null;
+            localStorage.setItem(LS_SUBJECT_CACHE, JSON.stringify(subjectData));
         }
+
+        closeModal();
+        await fetchAllData();
+        showToast("বিষয়ের ডাটা পরিষ্কার করা হয়েছে", "success");
     } catch (error) {
         console.error('Error:', error);
-        showToast("নেটওয়ার্ক ত্রুটি", "error");
+        showToast("পরিষ্কার করতে ব্যর্থ হয়েছে", "error");
     }
 }
 
@@ -946,7 +949,7 @@ function updateSummary(data) {
         return;
     }
 
-    const last = data[data.length - 1]; 
+    const last = data.reduce((best, cur) => (Number(cur.serial) > Number(best.serial) ? cur : best), data[0]); 
     const bValues = data.map(d => parseInt(d.branch)).filter(Boolean); 
     const cValues = data.map(d => parseInt(d.central)).filter(Boolean);
 
@@ -1932,16 +1935,90 @@ function deleteReminder(i) {
 🛠️ Section: 10 Modals & Reset
 ========================== */
 
-function openModal(html) {
+function openModal(html, extraClass = "") {
     const modal = $('#standardModal');
     const content = $('#modalContent');
-    content.className = "reset-popup-premium"; 
+    content.className = "reset-popup-premium" + (extraClass ? " " + extraClass : "");
     content.innerHTML = html;
     modal.classList.remove('hidden');
 }
 
 function closeModal() { 
     $('#standardModal').classList.add('hidden'); 
+}
+
+function showDemoNoticeModal(force = false) {
+    if (!force && (sessionStorage.getItem('fmt_demo_notice_seen') === '1' || localStorage.getItem(LS_HIDE_DEMO_NOTICE) === '1')) {
+        return;
+    }
+    sessionStorage.setItem('fmt_demo_notice_seen', '1');
+    openModal(`
+        <div class="reset-top-banner demo-top-banner">
+            <div class="reset-icon-anim demo-icon-anim"><i class="fas fa-flask"></i></div>
+            <h3>স্বাগতম — ডামি ডাটা প্রিভিউ</h3>
+            <p class="demo-subtitle">পিন-গেট ছাড়াই সবার জন্য উন্মুক্ত ডেমো সংস্করণ</p>
+        </div>
+        <div class="reset-body demo-modal-body">
+            <div class="demo-info-list">
+                <div class="demo-info-row">
+                    <span class="demo-row-ico"><i class="fas fa-database"></i></span>
+                    <p>এখানে প্রদর্শিত সকল মেরিট ও পরীক্ষার তথ্য <strong>নমুনা (Dummy Data)</strong> — ব্যক্তিগত বা গুগল শীটের আসল ডাটা নয়।</p>
+                </div>
+                <div class="demo-info-row">
+                    <span class="demo-row-ico"><i class="fas fa-sliders"></i></span>
+                    <p>নতুন এন্ট্রি যোগ, এডিট, ডিলিট, ফিল্টার, বিশ্লেষণ চার্ট ও CSV/PDF এক্সপোর্ট সহ <strong>সব ফিচারই</strong> ব্যবহার করতে পারবেন।</p>
+                </div>
+                <div class="demo-info-row">
+                    <span class="demo-row-ico"><i class="fas fa-laptop-code"></i></span>
+                    <p>আপনার করা সব পরিবর্তন শুধুমাত্র আপনার ব্রাউজারের <strong>লোকাল স্টোরেজে (localStorage)</strong> সেভ থাকবে, কোনো সার্ভারে যাবে না।</p>
+                </div>
+            </div>
+            <label class="demo-dont-show">
+                <input type="checkbox" id="dontShowDemoChk" ${localStorage.getItem(LS_HIDE_DEMO_NOTICE) === '1' ? 'checked' : ''}>
+                <span>এই ব্রাউজারে পপআপটি আর দেখাবেন না</span>
+            </label>
+            <div class="reset-footer">
+                <button class="btn-reset-confirm demo-confirm-btn" onclick="dismissDemoNoticeModal()">
+                    <i class="fas fa-check-circle"></i> বুঝেছি, শুরু করি
+                </button>
+            </div>
+        </div>
+    `, 'demo-modal-card');
+}
+
+function dismissDemoNoticeModal() {
+    const chk = $('#dontShowDemoChk');
+    if (chk && chk.checked) {
+        localStorage.setItem(LS_HIDE_DEMO_NOTICE, '1');
+    } else {
+        localStorage.removeItem(LS_HIDE_DEMO_NOTICE);
+    }
+    closeModal();
+}
+
+function confirmResetDemoData() {
+    openModal(`
+        <div class="reset-top-banner demo-top-banner">
+            <div class="reset-icon-anim demo-icon-anim"><i class="fas fa-rotate-left"></i></div>
+            <h3>ডামি ডাটা রিসেট করবেন?</h3>
+        </div>
+        <div class="reset-body">
+            <p style="text-align:center; font-size:13px; color:var(--text-muted); margin-bottom:20px;">
+                আপনার লোকাল স্টোরেজে যুক্ত/সম্পাদিত পরিবর্তনগুলো মুছে ডিফল্ট ডামি ডাটা পুনরায় লোড হবে।
+            </p>
+            <div class="reset-footer">
+                <button class="btn-reset-cancel" onclick="closeModal()">না</button>
+                <button class="btn-reset-confirm demo-confirm-btn" onclick="executeDemoReset()">হ্যাঁ, রিসেট করুন</button>
+            </div>
+        </div>
+    `, 'demo-modal-card');
+}
+
+async function executeDemoReset() {
+    ensureDemoDataSeeded(true);
+    closeModal();
+    await fetchAllData();
+    showToast("ডিফল্ট ডামি ডাটা রিসেট করা হয়েছে!", "success");
 }
 
 function showResetStep1() {
@@ -1952,8 +2029,8 @@ function showResetStep1() {
         </div>
         <div class="reset-body">
             <ul class="warning-points">
-                <li>অ্যাপের সকল সেটিংস ও পারমিশন স্থায়ীভাবে মুছে যাবে। (সীটে সেভ করা ডাটা মুছে যাবে না)</li>
-                <li>আপনার সিকিউরিটি পিন রিসেট হয়ে ডিফল্ট পিন সেট হয়ে যাবে।</li>
+                <li>অ্যাপের সকল লোকাল সেটিংস ও ডামি পরিবর্তন স্থায়ীভাবে মুছে ডিফল্ট অবস্থায় ফিরে যাবে।</li>
+                <li>লোকাল স্টোরেজ পরিষ্কার হয়ে নতুন করে নমুনা ডাটা লোড হবে।</li>
             </ul>
             <div class="divider-line"></div>
             <div class="input-reset-wrapper">
@@ -1962,7 +2039,7 @@ function showResetStep1() {
             </div>
             <div class="reset-footer">
                 <button class="btn-reset-cancel" onclick="closeModal()">বাতিল</button>
-                <button class="btn-reset-confirm" onclick="showResetStep2()">পরবর্তী ধাপ</button>
+                <button class="btn-reset-confirm" onclick="showResetStep2()">${PIN_GATE_ENABLED ? 'পরবর্তী ধাপ' : 'রিসেট করুন'}</button>
             </div>
         </div>
     `);
@@ -1970,6 +2047,10 @@ function showResetStep1() {
 
 function showResetStep2() {
     if ($('#confirmText')?.value !== 'RESET') return showToast("সঠিকভাবে RESET শব্দটি লিখুন", "error");
+    if (!PIN_GATE_ENABLED) {
+        finalReset();
+        return;
+    }
     openModal(`
         <div class="reset-top-banner">
             <div class="reset-icon-anim" style="color:#6366f1; background:#eef2ff;"><i class="fas fa-shield-alt"></i></div>
@@ -1991,10 +2072,11 @@ function showResetStep2() {
 }
 
 function finalReset() {
-    if ($('#confirmPin')?.value === getSavedPin()) {
+    if (!PIN_GATE_ENABLED || $('#confirmPin')?.value === getSavedPin()) {
         localStorage.clear();
+        sessionStorage.clear();
         showToast("সিস্টেম রিসেট করা হয়েছে", "success");
-        setTimeout(() => location.reload(), 1500);
+        setTimeout(() => location.reload(), 1000);
     } else {
         showToast("ভুল পিন কোড!", "error");
     }
@@ -2014,7 +2096,7 @@ function initExportFunctions() {
     if (exportExcelBtn) exportExcelBtn.addEventListener('click', exportToExcel);
     if (exportPDFBtn) exportPDFBtn.addEventListener('click', exportToPDF);
     if (exportPrintBtn) exportPrintBtn.addEventListener('click', printData);
-    if (openSheetBtn) openSheetBtn.addEventListener('click', () => {
+    if (openSheetBtn && !DEMO_MODE) openSheetBtn.addEventListener('click', () => {
         window.open('https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit', '_blank');
     });
     
@@ -2220,7 +2302,7 @@ async function exportToPDF() {
     // ফুটার টেক্সট
     doc.setTextColor(100, 116, 139);
     doc.setFontSize(8);
-    const footerText = `ডেভেলপার: Muhtasim Rahman (Turzo) | ওয়েবসাইট: https://mdturzo.web.app | Udvash FMT Tracker Pro V19.3`;
+    const footerText = `ডেভেলপার: Muhtasim Rahman (Turzo) | ওয়েবসাইট: https://mdturzo.web.app | Udvash FMT Tracker Pro V20.0`;
     doc.text(footerText, pageWidth / 2, 285, { align: 'center' });
     
     let startY = 35;
@@ -2507,7 +2589,7 @@ function printData() {
                 <div class="print-footer no-print">
                     <div>ডেভেলপার: Muhtasim Rahman (Turzo)</div>
                     <div>ওয়েবসাইট: https://mdturzo.web.app</div>
-                    <div>Udvash FMT Tracker Pro V19.3</div>
+                    <div>Udvash FMT Tracker Pro V20.0</div>
                 </div>
                 <div class="page-number">
                     পাতা ১/১
@@ -2740,6 +2822,8 @@ function setupEvents() {
     $("#useCurrentTimeToggle").onchange = e => $("#manualInputArea").classList.toggle("hidden", e.target.checked);
     $("#changePinBtn").onclick = changePin;
     $('#factoryResetBtn').onclick = showResetStep1;
+    if ($('#demoModeBadge')) $('#demoModeBadge').onclick = () => showDemoNoticeModal(true);
+    if ($('#resetDemoDataBtn')) $('#resetDemoDataBtn').onclick = confirmResetDemoData;
     if ($("#closeSidebar")) $("#closeSidebar").onclick = () => $("#sidebar").classList.add("collapsed");
     if ($("#mainLogo")) $("#mainLogo").onclick = () => $("#sidebar").classList.toggle("collapsed");
 
@@ -2823,11 +2907,17 @@ document.addEventListener("DOMContentLoaded", () => {
     renderReminders();
     updateDateDisplay();
     
-    // 3. Set initial mode UI
+    // 3. Seed & Load Local Dummy Data + Init UI
+    fetchAllData();
     initializeAppMode();
-    
-    // 4. Initial Focus
-    if (window.innerWidth > 992) $("#pinInput")?.focus();
+
+    // 4. Initial Focus (only when PIN gate enabled)
+    if (PIN_GATE_ENABLED && window.innerWidth > 992) $("#pinInput")?.focus();
+    if (!PIN_GATE_ENABLED) {
+        $('#pinGate')?.classList.add('hidden');
+        $('#app')?.classList.remove('hidden');
+        setTimeout(() => showDemoNoticeModal(false), 180);
+    }
     
     // 5. Init Pagination UI
     const rowSelector = $("#rowsPerPage");
@@ -2923,15 +3013,4 @@ function formatBanglaDate(dateStr) {
     ];
     const monthName = banglaMonths[parseInt(month) - 1] || month;
     return `${toBanglaNumber(day)} ${monthName}, ${toBanglaNumber(year)}`;
-}
-
-// সার্ভিস ওয়ার্কার আপডেট
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-        navigator.serviceWorker.register('sw.js').then(function(registration) {
-            console.log('ServiceWorker registration successful');
-        }, function(err) {
-            console.log('ServiceWorker registration failed: ', err);
-        });
-    });
 }

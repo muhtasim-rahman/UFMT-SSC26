@@ -1,5 +1,5 @@
-// Service Worker for UFMT-SSC26 V19 — robust caching and relative paths
-const CACHE_NAME = 'ufmt-ssc26-v4';
+// Service Worker for UFMT-SSC26 V20.0 — robust caching and relative paths
+const CACHE_NAME = 'ufmt-ssc26-v5';
 const BASE = '/UFMT-SSC26/'; // align with manifest scope and where sw.js lives
 const urlsToCache = [
   BASE,
@@ -10,8 +10,9 @@ const urlsToCache = [
   BASE + 'images/favicon.ico',
   BASE + 'images/UFMT.png',
   BASE + 'images/UFMT.jpg',
-  BASE + 'images/UFMT-narrow.png',
+  BASE + 'images/UFMT-narow.png',
   BASE + 'images/UFMT-narrow.jpg',
+  BASE + 'images/blue-pattern.png',
   BASE + 'images/web-banner.jpg'
 ];
 
@@ -53,8 +54,10 @@ self.addEventListener('activate', event => {
 
 // Fetch: network-first for freshness, fallback to cache, provide image/page fallbacks
 self.addEventListener('fetch', event => {
-  // Only handle GET requests from our scope (relative paths); leave cross-origin alone
+  // Only handle GET requests from our own origin; leave cross-origin requests alone
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(event.request)
